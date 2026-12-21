@@ -139,6 +139,10 @@ info: 'FirstPrinciples.Homomorphism.homomorphism' depends on axioms: [propext, Q
 #guard_msgs in
 #print axioms Homomorphism.seval_monotone
 
+/-- info: 'FirstPrinciples.Homomorphism.difference_not_monotone' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms Homomorphism.difference_not_monotone
+
 /-- info: 'FirstPrinciples.Homomorphism.toTriple_range' does not depend on any axioms -/
 #guard_msgs in
 #print axioms Homomorphism.toTriple_range

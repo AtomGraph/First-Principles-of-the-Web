@@ -255,6 +255,7 @@ and a Lean model of SPARQL 1.1 Query §18's denotational clauses (BGP as
 | `homomorphism` | **Prop 8.1**: φ-image of the derived evaluation = deployed evaluation of the translated term, by induction — four clauses, four checks | theorem |
 | `toSols_dmatch` | the base clause: `φ(match(P)(S)) = eval(BGP_{φ(P)}, φ(S))` | theorem |
 | `seval_monotone` | the fragment is the monotone core (what OPTIONAL/MINUS give up) | theorem |
+| `difference_not_monotone` | the difference of two fragment queries can lose a solution when the graph grows | theorem |
 | `toTriple_inj`, `toTriple_range` | φ is a bijection between ground states and well-formed ground graphs | theorem |
 
 The book's three boundaries hold by construction: no blank nodes in the term

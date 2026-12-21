@@ -190,6 +190,42 @@ theorem seval_monotone (q : SAlg Var I V) {G G' : Set' (RTriple I V)}
     rintro μ' ⟨μ, hμ, hin, hout⟩
     exact ⟨μ, iha μ hμ, hin, hout⟩
 
+/-- **Difference is not monotone**: a solution of `q₁` that is not a solution
+    of `q₂` can be lost when the graph grows. The witness is two ground
+    patterns and one added triple. This is what MINUS gives up. -/
+theorem difference_not_monotone :
+    ∃ (q₁ q₂ : SAlg Unit Bool Unit) (G G' : Set' (RTriple Bool Unit))
+      (μ : SMapping Unit Bool Unit),
+      (∀ t, G t → G' t)
+        ∧ Set'.diff (seval q₁ G) (seval q₂ G) μ
+        ∧ ¬ Set'.diff (seval q₁ G') (seval q₂ G') μ := by
+  let c : Bool → RTerm Bool Unit := RTerm.iri
+  let tr : Bool → RTriple Bool Unit := fun b => (c b, c b, c b)
+  let tp : Bool → RTP Unit Bool Unit := fun b => (Sum.inr (c b), Sum.inr (c b), Sum.inr (c b))
+  let μ : SMapping Unit Bool Unit := fun _ => none
+  have hdom : ∀ b v, (∃ t, μ v = some t) ↔ bgpVars [tp b] v := by
+    intro b v
+    constructor
+    · rintro ⟨t, ht⟩
+      cases ht
+    · rintro ⟨x, hx, hv⟩
+      cases List.mem_singleton.mp hx
+      rcases hv with h | h | h <;> cases h
+  have hin : ∀ (b : Bool) (G : Set' (RTriple Bool Unit)), G (tr b) → seval (.bgp [tp b]) G μ := by
+    intro b G hG
+    refine ⟨hdom b, fun x hx => ?_⟩
+    cases List.mem_singleton.mp hx
+    exact ⟨tr b, hG, rfl, rfl, rfl⟩
+  refine ⟨.bgp [tp true], .bgp [tp false], fun t => t = tr true,
+    fun t => t = tr true ∨ t = tr false, μ, fun t h => Or.inl h, ⟨hin true _ rfl, ?_⟩, ?_⟩
+  · rintro ⟨_, hm⟩
+    obtain ⟨t, ht, h1, _, _⟩ := hm (tp false) (List.mem_singleton.mpr rfl)
+    have h1' : c false = t.1 := h1
+    rw [show t = tr true from ht] at h1'
+    cases h1'
+  · rintro ⟨_, hnot⟩
+    exact hnot (hin false _ (Or.inr rfl))
+
 /-! ### The map φ — and its inverse, because on ground material it is a bijection -/
 
 /-- `φ` on values: a name becomes an IRI, a literal a literal. -/
